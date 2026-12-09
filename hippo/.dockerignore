@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+
+# Local credentials, private notes, and runtime state
+**/Neo4j-*-Created-*.txt
+*.pem
+*.p12
+*.key
+*.log
+*.sqlite*
+*.db
+*.jsonl
+.hippo/
+.opencode/storage/
+HippoV2/
+graphiti/memory.md

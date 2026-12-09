@@ -1,0 +1,53 @@
+.git
+.DS_Store
+**/.DS_Store
+
+# Local-only source/checkouts
+mem0/
+
+# Secrets and local environment
+.env
+.env.*
+!*.env.example
+**/.env
+**/.env.*
+!**/.env.example
+Neo4j-*-Created-*.txt
+
+# Dependencies and generated output
+node_modules/
+**/node_modules/
+**/node_modules.backup.*/
+dist/
+**/dist/
+build/
+**/build/
+.next/
+**/.next/
+
+# Python caches
+__pycache__/
+**/__pycache__/
+.pytest_cache/
+**/.pytest_cache/
+*.pyc
+
+# Python virtual environments
+.venv/
+**/.venv/
+venv/
+**/venv/
+
+# Local credentials, private notes, and runtime state
+**/Neo4j-*-Created-*.txt
+*.pem
+*.p12
+*.key
+*.log
+*.sqlite*
+*.db
+*.jsonl
+.hippo/
+.opencode/storage/
+HippoV2/
+graphiti/memory.md
