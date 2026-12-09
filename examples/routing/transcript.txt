@@ -1,0 +1,9 @@
+Fixture: two memories, one MCP server (no live services)
+classify_memory: preference -> mem0 (no write)
+classify_memory: procedure -> graphiti (no write)
+remember: mem0/memory-1
+remember: graphiti/episode-1
+recall [paper-kite]: Before changing the parser, how do I check the types in Paper Kite?
+- In Paper Kite, TypeScript checks run from hippo/ with npm run typecheck.
+source: graphiti/fact-1
+recall [other-project]: no sources
