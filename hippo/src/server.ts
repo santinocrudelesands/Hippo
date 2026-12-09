@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { ClassifierClient } from './classifier.js';
-import { validateDecision } from './policy.js';
+import { precheckSecret, validateDecision } from './policy.js';
 import { GraphitiBackend } from './backends/graphiti.js';
 import { Mem0Backend } from './backends/mem0.js';
 import { buildDreamReview, dedupeDreamEpisodeDeletes, loadDreamReview, markDreamReviewApplied, saveDreamReview, selectDreamActions, type DreamMemory } from './dream.js';
@@ -199,23 +199,34 @@ export function createParallelIntentRecallRoute(query: string, intent: RecallInt
   };
 }
 
-export function createMcpServer() {
+const defaults = { memoryClassifier, recallClassifier, graphiti, mem0 };
+type RouterDependencies = {
+  memoryClassifier: Pick<ClassifierClient, 'classifyMemory'>;
+  recallClassifier: Pick<ClassifierClient, 'classifyRecallIntent' | 'classifyRecallBackend'>;
+  mem0: Pick<Mem0Backend, keyof Mem0Backend>;
+  graphiti: Pick<GraphitiBackend, keyof GraphitiBackend>;
+};
+
+export function createMcpServer(overrides: Partial<RouterDependencies> = {}) {
+  const { memoryClassifier, recallClassifier, mem0, graphiti } = { ...defaults, ...overrides };
+  async function classify(input: Parameters<typeof classifierInput>[0]) {
+    const blocked = precheckSecret(input);
+    if (blocked) return { raw_decision: null, validated_decision: blocked };
+    const raw_decision = await memoryClassifier.classifyMemory(classifierInput(input));
+    return { raw_decision, validated_decision: validateDecision(raw_decision) };
+  }
   const server = new McpServer({ name: 'hippo', version: '0.1.0' });
 
   server.registerTool('classify_memory', { description: 'Classify candidate memory with a dedicated LLM and deterministic storage policy.', inputSchema: ClassifyToolInputSchema.shape }, async (input) => {
     const parsed = ClassifyToolInputSchema.parse(input);
-    const raw_decision = await memoryClassifier.classifyMemory(classifierInput(parsed));
-    const validated_decision = validateDecision(raw_decision);
+    const { raw_decision, validated_decision } = await classify(parsed);
     return text({ raw_decision, validated_decision, would_store: validated_decision.decision === 'store' && validated_decision.backend !== 'none' });
   });
 
   server.registerTool('remember', { description: 'Classify and store durable memory to Mem0 and/or Graphiti, hiding backend selection.', inputSchema: RememberInputSchema.shape }, async (input) => {
     const parsed = RememberInputSchema.parse(input);
-    const raw = await memoryClassifier.classifyMemory(classifierInput(parsed));
-    let decision = validateDecision(raw);
-    if (parsed.force && (decision.decision === 'ask' || decision.decision === 'skip') && decision.sensitivity !== 'secret' && decision.type !== 'secret' && decision.canonical_memory) {
-      decision = { ...decision, decision: 'store' };
-    }
+    const { raw_decision: raw, validated_decision: decision } = await classify(parsed);
+    // Keep force wire-compatible, but never override policy: ask/skip have no approved route.
     if (decision.decision === 'skip') return text({ status: 'skipped', reason: decision.reason, raw_decision: raw, validated_decision: decision });
     if (decision.decision === 'ask') return text({ status: 'needs_confirmation', reason: decision.reason, raw_decision: raw, validated_decision: decision });
     if (decision.decision !== 'store') return text({ status: decision.decision, reason: decision.reason, raw_decision: raw, validated_decision: decision });

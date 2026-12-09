@@ -7,7 +7,11 @@ export async function callMcpTool(url: string, name: string, args: Record<string
   const requestInit: RequestInit = { ...(headers ? { headers } : {}), ...(signal ? { signal } : {}) };
   const transport = new StreamableHTTPClientTransport(new URL(url), { requestInit });
   await client.connect(transport);
-  try { return await client.request({ method: 'tools/call', params: { name, arguments: args } }, CallToolResultSchema); }
+  try {
+    const result = await client.request({ method: 'tools/call', params: { name, arguments: args } }, CallToolResultSchema);
+    if (result.isError) throw new Error(`Downstream MCP tool ${name} reported an error.`);
+    return result;
+  }
   finally { await transport.close(); }
 }
 
