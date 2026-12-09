@@ -12,12 +12,16 @@ Local Streamable HTTP MCP server that exposes seven tools:
 
 `amnesia` is a preview/apply deletion workflow. Preview searches both backends and returns exact candidate objects; apply requires `confirm: true` and those selected candidate objects. Do not call downstream Mem0 or Graphiti deletion tools directly for ordinary topic forgetting.
 
+`classify_memory` and `remember` first check the content, project ID and current task locally for private-key headers, bearer credentials and common credential assignments such as `api_key=...`. A match returns a skip decision with `raw_decision: null` and does not call the classifier or either backend. This check does not detect every secret. Other candidates can reach the configured classifier even if policy rejects storage. `force: true` does not override a policy rejection or an unapproved route.
+
+For an offline walkthrough with synthetic data, see the [routing demo](../examples/routing/README.md).
+
 ## Run
 
 ```bash
-pnpm install
-pnpm run build
-pnpm start
+npm ci
+npm run build
+npm start
 ```
 
 Default server URL: `http://localhost:8766/mcp`.
@@ -26,7 +30,7 @@ Default server URL: `http://localhost:8766/mcp`.
 
 Native Hippo loads `hippo/.env` through `dotenv/config` when started from this
 directory. The repo-root `.env.example` is for the optional repo-root Docker
-Compose stack, not for native `npm start`/`pnpm start` here.
+Compose stack, not for native `npm start` here.
 
 Required for real routing and recall:
 
@@ -38,7 +42,7 @@ Required for real routing and recall:
 Optional:
 
 - `HIPPO_PORT` (default `8766`)
-- `MEMORY_ROUTER_PORT` (fallback default `8766`)
+- `HIPPO_HOST` (default `127.0.0.1`; the native server has no authentication)
 - `HIPPO_LLM_TIMEOUT_MS` or `MEMORY_ROUTER_LLM_TIMEOUT_MS` (default `15000`)
 - `HIPPO_RECALL_INTENT_MODE` (`letter` or `json`, default `letter`)
 - `HIPPO_RECALL_LLM_BASE_URL`, `HIPPO_RECALL_LLM_API_KEY`, and `HIPPO_RECALL_LLM_MODEL` for the fast recall-intent model

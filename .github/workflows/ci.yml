@@ -1,0 +1,38 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: hippo
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: hippo/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Replay fixture routing demo
+        working-directory: .
+        run: node examples/routing/demo.mjs
+      - name: Check local links on the release path
+        working-directory: .
+        run: python3 .github/check-links.py README.md docs/choosing-and-migrating.md CONTRIBUTING.md SECURITY.md CHANGELOG.md .github/RELEASE-CHECKLIST.md
+      - name: Validate Compose configuration (no services started)
+        working-directory: .
+        env:
+          MEM0_API_KEY: fixture
+          HIPPO_MEMORY_LLM_API_KEY: fixture
+          NEO4J_URI: bolt://localhost:7687
+          NEO4J_PASSWORD: fixture
+        run: docker compose --env-file .env.example -f docker-compose.yml config --quiet
