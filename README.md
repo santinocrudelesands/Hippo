@@ -48,3 +48,7 @@ Follow the [live setup](docs/quickstart.md#live-services), then [connect OpenCod
 - [Compare V1 and V2, migrate or roll back](docs/choosing-and-migrating.md)
 - [Privacy](docs/operations/security-and-privacy.md) and [troubleshooting](docs/guides/troubleshooting.md)
 - [Contributing](CONTRIBUTING.md) · [Private security reporting](SECURITY.md) · [Changelog](CHANGELOG.md) · [License](LICENSE)
+
+## Licensing
+
+The original Hippo code and project artwork are under the root [MIT license](LICENSE). The bundled Graphiti MCP service is third-party Apache-2.0 code with local modifications; see its [license](provider/graphiti/mcp_server/LICENSE) and [provenance](provider/INVENTORY.md). These licenses apply to their respective files.
