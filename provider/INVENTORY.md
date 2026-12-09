@@ -64,7 +64,7 @@ D signatures/version1/cla.json
 
 ## License
 
-Graphiti uses Apache-2.0, not Hippo’s MIT license. The Hippo root retains its MIT `LICENSE`; the vendored provider retains the upstream Apache `LICENSE` in `provider/graphiti/mcp_server/`. When redistributing, include that license, preserve applicable attribution notices and mark modified files. No upstream `NOTICE` file was present at this revision.
+Graphiti uses Apache-2.0, not Hippo’s MIT license. The Hippo root retains its MIT `LICENSE`; the vendored provider retains the upstream Apache `LICENSE` in `provider/graphiti/mcp_server/`. Every tracked file derived from and modified against the pinned upstream commit carries a prominent `Hippo modifications` notice with that commit. Unchanged upstream files remain untouched; locally added files are listed above. When redistributing, include that license and preserve applicable attribution notices. No upstream `NOTICE` file was present at this revision.
 
 ## Published standalone provider
 
