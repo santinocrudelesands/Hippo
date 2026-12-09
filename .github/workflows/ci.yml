@@ -1,0 +1,64 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: hippo
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: hippo/package-lock.json
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=low
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Replay fixture routing demo
+        working-directory: .
+        run: node examples/routing/demo.mjs
+      - name: Check local links on the release path
+        working-directory: .
+        run: python3 .github/check-links.py $(git ls-files "*.md")
+      - name: Check tracked provider inputs
+        working-directory: .
+        run: test -f provider/graphiti/mcp_server/src/graphiti_mcp_server.py && test -f provider/graphiti/mcp_server/LICENSE
+      - name: Check provider Python syntax
+        working-directory: .
+        run: python3 -m compileall -q provider/graphiti/mcp_server/main.py provider/graphiti/mcp_server/src
+      - name: Validate Compose configuration (no services started)
+        working-directory: .
+        env:
+          MEM0_API_KEY: fixture
+          HIPPO_MEMORY_LLM_API_KEY: fixture
+          NEO4J_URI: bolt://localhost:7687
+          NEO4J_PASSWORD: fixture
+        run: docker compose --env-file .env.example -f docker-compose.yml config --quiet
+  provider:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: provider/graphiti/mcp_server
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.9.24'
+      - run: uv lock --check
+      - run: uv sync --locked
+      - run: uv run --no-sync pytest -q tests/test_core_parity.py tests/test_time_decay.py
