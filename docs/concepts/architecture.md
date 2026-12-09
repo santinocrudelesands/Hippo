@@ -19,7 +19,7 @@ OpenCode talks only to Hippo. Hippo hides the backend split and presents a small
 The repository has three notable sections:
 
 - `hippo/`: the top-level Node/TypeScript Streamable HTTP MCP server.
-- `graphiti/`: the Graphiti source tree and MCP server used as Hippo's project-knowledge backend.
+- `provider/graphiti/mcp_server/`: the tracked standalone Graphiti MCP provider; `graphiti/` is an ignored local upstream checkout.
 - `mem0/`: ignored local checkout/reference material. It is not part of the committed Docker runtime.
 
 Hippo does not import local code from `mem0/`. It talks to Mem0 over HTTP MCP using `MEM0_MCP_URL`, which defaults to `https://mcp.mem0.ai/mcp`.
@@ -31,6 +31,6 @@ Graphiti stores project memories as text episodes and extracted facts. Hippo sen
 `docker-compose.yml` defines two local services:
 
 - `hippo`: Node 22 image built from `hippo/Dockerfile`; publishes the top-level MCP router.
-- `graphiti-mcp`: Python image built from `graphiti/mcp_server/docker/Dockerfile.standalone`; serves Graphiti MCP and connects to external Neo4j.
+- `graphiti-mcp`: Python image built from `provider/graphiti/mcp_server/docker/Dockerfile.standalone`; serves Graphiti MCP and connects to external Neo4j.
 
 Mem0 is not a local service in this setup. It remains external through the hosted MCP URL.

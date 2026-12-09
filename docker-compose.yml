@@ -24,7 +24,7 @@ services:
 
   graphiti-mcp:
     build:
-      context: ./graphiti/mcp_server
+      context: ./provider/graphiti/mcp_server
       dockerfile: docker/Dockerfile.standalone
     ports:
       - "127.0.0.1:${GRAPHITI_MCP_PORT:-8000}:8000"
@@ -43,5 +43,5 @@ services:
       EMBEDDER_MODEL: ${GRAPHITI_EMBEDDER_MODEL:-text-embedding-3-small}
       EMBEDDER_OPENAI_API_URL: ${GRAPHITI_EMBEDDER_OPENAI_API_URL:-http://host.docker.internal:11434/v1}
     volumes:
-      - ./graphiti/mcp_server/config/config-docker-neo4j.yaml:/app/mcp/config/config.yaml:ro
+      - ./provider/graphiti/mcp_server/config/config-docker-neo4j.yaml:/app/mcp/config/config.yaml:ro
     restart: unless-stopped

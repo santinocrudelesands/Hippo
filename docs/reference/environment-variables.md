@@ -4,7 +4,7 @@
 
 There are two supported runtime modes, and they read different env files:
 
-- Native development: `hippo/.env` is read by Hippo, and `graphiti/mcp_server/.env` is read by Graphiti MCP when that server is started from its directory.
+- Native development: `hippo/.env` is read by Hippo, and `provider/graphiti/mcp_server/.env` is read by Graphiti MCP when that server is started from its directory.
 - Repo-root Docker Compose: root `.env` is read by `docker compose` and supplies variables to both the `hippo` and `graphiti-mcp` containers.
 
 The checked-in root `.env.example` is a Docker Compose template. It is not used by native Hippo unless you explicitly copy or source it yourself.

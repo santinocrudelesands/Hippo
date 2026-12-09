@@ -63,6 +63,6 @@ GRAPHITI_EMBEDDER_OPENAI_API_URL=http://host.docker.internal:11434/v1
 `docker-compose.yml` defines two local services:
 
 - `hippo`: Node 22 image built from `hippo/Dockerfile`; publishes the top-level MCP router.
-- `graphiti-mcp`: Python image built from `graphiti/mcp_server/docker/Dockerfile.standalone`; serves Graphiti MCP and connects to external Neo4j.
+- `graphiti-mcp`: Python image built from `provider/graphiti/mcp_server/docker/Dockerfile.standalone`; serves Graphiti MCP and connects to external Neo4j.
 
 Mem0 is not a local service in this setup. It remains external through the hosted MCP URL.

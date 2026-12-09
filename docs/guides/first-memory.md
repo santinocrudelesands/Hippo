@@ -11,7 +11,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Or run Hippo natively from `hippo/` after creating `hippo/.env` and `graphiti/mcp_server/.env`.
+Or run Hippo natively from `hippo/` after creating `hippo/.env` and `provider/graphiti/mcp_server/.env`.
 
 ## 2. Check Liveness
 

@@ -3,7 +3,7 @@
 The repository has three notable sections:
 
 - `hippo/`: the top-level Node/TypeScript Streamable HTTP MCP server.
-- `graphiti/`: the Graphiti source tree and MCP server used as Hippo's project-knowledge backend.
+- `provider/graphiti/mcp_server/`: the tracked standalone Graphiti MCP provider; `graphiti/` is an ignored local upstream checkout.
 - `mem0/`: ignored local checkout/reference material. It is not part of the committed Docker runtime.
 
 Hippo does not import local code from `mem0/`. It talks to Mem0 over HTTP MCP using `MEM0_MCP_URL`, which defaults to `https://mcp.mem0.ai/mcp`.
@@ -19,4 +19,4 @@ The repo intentionally ignores:
 - Python caches
 - OS/editor noise
 
-Graphiti is committed as normal source, not as a Git submodule. The nested `graphiti/.git` directory was removed before committing so clones of this repo contain the Graphiti files directly.
+Only the standalone Graphiti MCP provider is committed under `provider/graphiti/mcp_server/`. The local `graphiti/` checkout is ignored and is not needed by a fresh clone.
