@@ -2,7 +2,7 @@
 import { createSignal, Show } from "solid-js"
 import type { TuiPluginModule } from "@opencode-ai/plugin/tui"
 
-declare const process: { env: Record<string, string | undefined> }
+declare const process: { env: Record<string, string | undefined>; cwd(): string }
 
 type Phase = "idle" | "holding" | "confirm"
 type Scope = "global" | "project" | "repo" | "session"
@@ -33,7 +33,7 @@ type Options = {
 }
 
 const DEFAULT_HIPPO_URL = "http://localhost:8766/mcp"
-const DEFAULT_PROJECT_ID = "graphical-mem0"
+const DEFAULT_PROJECT_ID = process.env.HIPPO_PROJECT_ID || process.cwd().split(/[\\/]/).filter(Boolean).at(-1) || "project"
 const SECRET_PATTERNS = [
   /sk-[A-Za-z0-9_-]{8,}/g,
   /m0-[A-Za-z0-9_-]{8,}/g,
