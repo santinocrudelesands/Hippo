@@ -39,4 +39,4 @@ It does not always prove downstream async indexing has completed. Graphiti write
 
 ## Project ID Warning
 
-Use the same `project_id` for remember and recall. Without `project_id`, Graphiti writes use `group_id = scope`, while Graphiti recall uses the configured default group. That can make memories harder to retrieve.
+Use the same `project_id` and `scope` for remember and recall. When `project_id` is omitted, Graphiti writes and reads use the scope as the group ID. A different scope will not find that memory.

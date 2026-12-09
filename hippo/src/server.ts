@@ -247,8 +247,8 @@ export function createMcpServer(overrides: Partial<RouterDependencies> = {}) {
       ? recallClassifier.classifyRecallIntent({ query: parsed.query, scope: parsed.scope, project_id: parsed.project_id, budget_tokens: parsed.budget_tokens })
       : recallClassifier.classifyRecallBackend({ q: parsed.query }).then(recallIntentFromBackend);
     const graphitiPromise = intentPromise.then(
-      (intent) => graphiti.recall(parsed.query, parsed.project_id, MAX_GRAPHITI_RECALL_FACTS, graphitiNodeBudgetForIntent(intent), graphitiController.signal),
-      () => graphiti.recall(parsed.query, parsed.project_id, MAX_GRAPHITI_RECALL_FACTS, 0, graphitiController.signal)
+      (intent) => graphiti.recall(parsed.query, parsed.project_id, parsed.scope, MAX_GRAPHITI_RECALL_FACTS, graphitiNodeBudgetForIntent(intent), graphitiController.signal),
+      () => graphiti.recall(parsed.query, parsed.project_id, parsed.scope, MAX_GRAPHITI_RECALL_FACTS, 0, graphitiController.signal)
     );
     const { mem0Result, graphitiResult, intentResult, ignored_backends } = await settleRecallResults(
       {
@@ -282,7 +282,7 @@ export function createMcpServer(overrides: Partial<RouterDependencies> = {}) {
     const backend_errors: Record<string, string> = {};
     const warnings = ['Mem0 is not included in the 24-hour dream scan yet because the current Mem0 MCP search filter contract does not reliably support project-scoped listing.'];
     let memories: DreamMemory[] = [];
-    try { memories = extractGraphitiEpisodeMemories(await graphiti.getEpisodes(parsed.project_id, parsed.limit)); }
+    try { memories = extractGraphitiEpisodeMemories(await graphiti.getEpisodes(parsed.project_id, parsed.scope, parsed.limit)); }
     catch (e) { backend_errors.graphiti = String(e); }
     const review = buildDreamReview(memories, parsed);
     review.warnings.push(...warnings);
@@ -330,7 +330,7 @@ export function createMcpServer(overrides: Partial<RouterDependencies> = {}) {
       try { mem0Candidates = extractMem0AmnesiaCandidates(await mem0.searchForAmnesia(parsed.topic, parsed.max_mem0, parsed.project_id, parsed.scope)); }
       catch (e) { backend_errors.mem0 = String(e); }
       try {
-        const graphitiResult = await graphiti.searchForAmnesia(parsed.topic, parsed.project_id, parsed.max_graphiti_facts, parsed.max_graphiti_nodes);
+        const graphitiResult = await graphiti.searchForAmnesia(parsed.topic, parsed.project_id, parsed.scope, parsed.max_graphiti_facts, parsed.max_graphiti_nodes);
         graphitiFactCandidates = extractGraphitiFactAmnesiaCandidates(graphitiResult);
         graphitiContext = graphitiResult.nodes ?? null;
       } catch (e) { backend_errors.graphiti = String(e); }

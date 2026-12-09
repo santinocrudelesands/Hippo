@@ -238,7 +238,7 @@ class TestQueueServiceThreading:
         assert kwargs['uuid'] == 'ep-uuid'
 
     @pytest.mark.asyncio
-    async def test_add_episode_applies_importance_to_current_edges(self):
+    async def test_add_episode_initializes_current_edges_without_legacy_importance(self):
         current_edge = SimpleNamespace(
             expired_at=None,
             attributes={'source': 'llm'},
@@ -263,11 +263,15 @@ class TestQueueServiceThreading:
             episode_type='text',
             entity_types=None,
             uuid=None,
+            memory_type='entity_fact',
             importance=6.9,
         )
         await service._episode_queues['g-importance'].join()
 
-        assert current_edge.attributes == {'source': 'llm', 'importance': 6.9}
+        assert current_edge.attributes == {
+            'source': 'llm', 'memory_type': 'entity_fact',
+            'successful_use_count': 0, 'retrieval_count': 0,
+        }
         current_edge.save.assert_awaited_once_with(client.driver)
         expired_edge.save.assert_not_awaited()
 

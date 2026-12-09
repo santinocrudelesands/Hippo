@@ -20,29 +20,33 @@ export function graphitiRememberArgs(d: MemoryDecision, projectId: string | unde
   };
 }
 
+export function graphitiGroupIds(projectId: string | undefined, scope: string) {
+  return [projectId ?? scope];
+}
+
 export class GraphitiBackend {
   constructor(private url: string) {}
   async remember(d: MemoryDecision, projectId: string | undefined, scope: string) {
     return callMcpTool(this.url, 'add_memory', graphitiRememberArgs(d, projectId, scope));
   }
-  async recall(query: string, projectId: string | undefined, maxFacts: number, maxNodes: number, signal?: AbortSignal) {
-    const group_ids = projectId ? [projectId] : null;
+  async recall(query: string, projectId: string | undefined, scope: string, maxFacts: number, maxNodes: number, signal?: AbortSignal) {
+    const group_ids = graphitiGroupIds(projectId, scope);
     const [facts, nodes] = await Promise.all([
       maxFacts > 0 ? callMcpTool(this.url, 'search_memory_facts', { query, group_ids, max_facts: maxFacts }, undefined, signal) : null,
       maxNodes > 0 ? callMcpTool(this.url, 'search_nodes', { query, group_ids, max_nodes: maxNodes }, undefined, signal) : null
     ]);
     return { facts, nodes };
   }
-  async searchForAmnesia(query: string, projectId: string | undefined, maxFacts: number, maxNodes: number) {
-    const group_ids = projectId ? [projectId] : null;
+  async searchForAmnesia(query: string, projectId: string | undefined, scope: string, maxFacts: number, maxNodes: number) {
+    const group_ids = graphitiGroupIds(projectId, scope);
     const [facts, nodes] = await Promise.all([
       callMcpTool(this.url, 'search_memory_facts', { query, group_ids, max_facts: maxFacts }),
       maxNodes > 0 ? callMcpTool(this.url, 'search_nodes', { query, group_ids, max_nodes: maxNodes }) : null
     ]);
     return { facts, nodes };
   }
-  async getEpisodes(projectId: string | undefined, maxEpisodes: number) {
-    const group_ids = projectId ? [projectId] : null;
+  async getEpisodes(projectId: string | undefined, scope: string, maxEpisodes: number) {
+    const group_ids = graphitiGroupIds(projectId, scope);
     return callMcpTool(this.url, 'get_episodes', { group_ids, max_episodes: maxEpisodes });
   }
   async deleteEpisode(uuid: string) {

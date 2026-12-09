@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { graphitiMemoryType, graphitiRememberArgs } from './graphiti.js';
+import { graphitiGroupIds, graphitiMemoryType, graphitiRememberArgs } from './graphiti.js';
 import { validateDecision } from '../policy.js';
 
 const decision = {
@@ -17,6 +17,11 @@ const decision = {
   dedupe_key: 'importance-test',
   reason: 'test'
 };
+
+test('Graphiti searches use the same group as writes, including the scope fallback', () => {
+  assert.deepEqual(graphitiGroupIds(undefined, 'project'), [graphitiRememberArgs(decision, undefined, 'project').group_id]);
+  assert.deepEqual(graphitiGroupIds('paper-kite', 'project'), [graphitiRememberArgs(decision, 'paper-kite', 'project').group_id]);
+});
 
 test('GraphitiBackend passes memory_type to add_memory', async () => {
   const args = graphitiRememberArgs(decision, 'graphical-mem0', 'project');
