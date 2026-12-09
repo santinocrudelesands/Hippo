@@ -3,7 +3,7 @@ services:
     build:
       context: ./hippo
     ports:
-      - "${HIPPO_PORT:-8766}:8766"
+      - "127.0.0.1:${HIPPO_PORT:-8766}:8766"
     environment:
       HIPPO_PORT: "8766"
       GRAPHITI_MCP_URL: ${GRAPHITI_MCP_URL:-http://graphiti-mcp:8000/mcp}
@@ -27,7 +27,7 @@ services:
       context: ./graphiti/mcp_server
       dockerfile: docker/Dockerfile.standalone
     ports:
-      - "${GRAPHITI_MCP_PORT:-8000}:8000"
+      - "127.0.0.1:${GRAPHITI_MCP_PORT:-8000}:8000"
     environment:
       CONFIG_PATH: /app/mcp/config/config.yaml
       MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-localhost:*,127.0.0.1:*,graphiti-mcp:8000,host.docker.internal:8000}

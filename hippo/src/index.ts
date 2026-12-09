@@ -4,6 +4,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { createMcpServer } from './server.js';
 
 const port = Number(process.env.HIPPO_PORT ?? 8766);
+const host = process.env.HIPPO_HOST ?? '127.0.0.1';
 const app = express();
 app.use(express.json({ limit: '1mb' }));
 
@@ -23,4 +24,4 @@ app.get('/health', (_req, res) => res.json({ status: 'ok', name: 'hippo' }));
 app.get('/healthz', (_req, res) => res.json({ status: 'ok', name: 'hippo' }));
 app.get('/mcp', (_req, res) => res.status(405).json({ error: 'Use POST /mcp for Streamable HTTP MCP.' }));
 
-app.listen(port, () => console.error(`hippo listening on http://localhost:${port}/mcp`));
+app.listen(port, host, () => console.error(`hippo listening on http://${host}:${port}/mcp`));
